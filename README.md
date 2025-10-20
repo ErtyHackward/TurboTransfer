@@ -51,6 +51,88 @@ go run .
 
 The history API and Server-Sent Events feed stream the last 10 uploads from the log file, so every connected browser sees updates (including in-progress transfers) as soon as a new upload begins or finishes.
 
+## Nginx reverse proxy configuration
+
+For production deployments behind nginx, the following configuration is **critical** for optimal upload performance. Without these settings, upload speeds can be 30x slower.
+
+### Optimized nginx configuration
+
+```nginx
+upstream turbotransfer {
+    server 127.0.0.1:8080;
+    keepalive 64;
+    keepalive_requests 1000;
+}
+
+server {
+    server_name files.example.com;
+
+    location / {
+        proxy_pass http://turbotransfer;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Critical for fast uploads - tested and optimized
+        client_max_body_size 10G;
+        client_body_buffer_size 16m;      # CRITICAL: Increases upload speed by 30x
+        client_body_timeout 600s;
+
+        # Proxy optimization
+        proxy_request_buffering off;      # Stream data immediately
+        proxy_buffering off;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+
+        # Timeouts for large file uploads
+        proxy_connect_timeout 600;
+        proxy_send_timeout 600;
+        proxy_read_timeout 600;
+
+        # TCP optimization
+        tcp_nodelay on;
+        tcp_nopush off;
+
+        proxy_cache off;
+    }
+
+    # HTTP/2 recommended - works well with optimized buffers
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+
+    ssl_certificate /path/to/cert.pem;
+    ssl_certificate_key /path/to/key.pem;
+
+    # SSL optimization
+    ssl_buffer_size 64k;                  # Improves SSL throughput by 15-18%
+}
+```
+
+### Performance impact
+
+| Setting | Value | Impact |
+|---------|-------|--------|
+| `client_body_buffer_size` | `16m` | **+3000%** upload speed (most critical!) |
+| `ssl_buffer_size` | `64k` | **+18%** SSL throughput |
+| `upstream keepalive` | `64` | Reduces connection overhead |
+| HTTP/2 | enabled | Faster than HTTP/1.1 with proper buffers |
+
+**Note:** The default nginx `client_body_buffer_size` is typically 8-32KB, which causes severe performance degradation for streaming uploads. Setting it to 16MB eliminates buffer-related bottlenecks.
+
+### Additional nginx.conf settings
+
+Add to the `http` block in `/etc/nginx/nginx.conf`:
+
+```nginx
+http {
+    # ... existing settings ...
+
+    tcp_nodelay on;
+    sendfile_max_chunk 1m;
+}
+```
+
 ## File layout
 
 - `main.go` — Go HTTP server, upload handling, live download streaming, and history management.

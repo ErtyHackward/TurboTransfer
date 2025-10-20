@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TurboTransfer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="container">
+    <header class="hero">
+        <div class="hero-brand">
+            <span class="hero-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img">
+                    <path d="M128.5 64C93.2 64 64.5 92.7 64.5 128L64.5 512C64.5 547.3 93.2 576 128.5 576L384.5 576C419.8 576 448.5 547.3 448.5 512L448.5 416L526.6 416L495.6 447C486.2 456.4 486.2 471.6 495.6 480.9C505 490.2 520.2 490.3 529.5 480.9L601.5 408.9C610.9 399.5 610.9 384.3 601.5 375L529.5 303C520.1 293.6 504.9 293.6 495.6 303C486.3 312.4 486.2 327.6 495.6 336.9L526.6 367.9L448.5 367.9L448.5 234.4C448.5 217.4 441.8 201.1 429.8 189.1L323.2 82.7C311.2 70.7 295 64 278 64L128.5 64zM390 240L296.5 240C283.2 240 272.5 229.3 272.5 216L272.5 122.5L390 240zM256.5 392C256.5 378.7 267.2 368 280.5 368L384.5 368L384.5 416L280.5 416C267.2 416 256.5 405.3 256.5 392z"/>
+                </svg>
+            </span>
+            <h1>TurboTransfer</h1>
+        </div>
+        <p>Fast uploads with instant shareable links. Drop a file below to begin.</p>
+    </header>
+
+    <p id="diskWarning" class="warning hidden" role="status" aria-live="polite"></p>
+
+    <section id="dropzone" class="dropzone">
+        <input id="fileInput" type="file" class="file-input" />
+        <p class="dropzone-title">Drag &amp; drop a file or click to select</p>
+        <p class="dropzone-hint">You get the download link immediately and can watch the upload progress.</p>
+    </section>
+
+    <section id="progressSection" class="card hidden">
+        <div class="progress-header">
+            <span id="fileName"></span>
+            <span id="progressLabel"></span>
+        </div>
+        <div class="progress-bar">
+            <div id="progressFill"></div>
+        </div>
+        <div id="completeStatus" class="complete-status hidden" role="status" aria-live="polite">
+            <span class="complete-icon" aria-hidden="true">✓</span>
+            <span id="completeText">Upload complete</span>
+        </div>
+    </section>
+
+    <section id="linkSection" class="card hidden">
+        <h2>Download link</h2>
+        <p id="linkHint"></p>
+        <div class="link-row">
+            <a id="downloadLink" class="link-display" href="#" target="_blank" rel="noopener">Open</a>
+            <button id="copyButton" class="copy-button" type="button" disabled data-tooltip>Copy</button>
+        </div>
+    </section>
+
+    <section id="historySection" class="card history-card">
+        <div class="history-header">
+            <h2>Recent uploads</h2>
+            <span id="historyStatus" class="history-status">Live</span>
+        </div>
+        <div id="historyBody" class="history-body">
+            <p class="history-empty">Waiting for uploads…</p>
+        </div>
+    </section>
+
+    <p id="statusMessage" class="status" role="status" aria-live="polite"></p>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
